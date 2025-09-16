@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Lessons & Assignments - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+
+    <!-- Header Section -->
+    <div class="card shadow-sm rounded-4 border-light p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h2 class="fw-bold">{{ course.title }}</h2>
+                <p class="text-muted mb-0">Lessons & Assignments</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{% url 'student_dashboard' %}" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="position-sticky top-4">
+                <div class="card shadow-sm rounded-4 border-light p-3">
+                    <h5 class="fw-bold mb-3 text-primary">
+                        <i class="fas fa-list me-2"></i> Course Content
+                    </h5>
+                    <div class="list-group list-group-flush">
+                        {% for l in lessons %}
+                            <a href="#lesson-{{ l.pk }}" 
+                               class="list-group-item list-group-item-action {% if l.pk in completed_ids %}list-group-item-success{% else %}list-group-item-light{% endif %}">
+                                {{ l.order }}. {{ l.title }}
+                                {% if l.pk in completed_ids %}
+                                    <span class="badge bg-success rounded-pill">✓</span>
+                                {% endif %}
+                            </a>
+                        {% endfor %}
+                        {% for a in assignments %}
+                            <a href="#assignment-{{ a.pk }}" 
+                               class="list-group-item list-group-item-action list-group-item-warning">
+                                {{ a.title }}
+                                {% if a.submission %}
+                                    <span class="badge bg-success rounded-pill">✓ Submitted</span>
+                                {% endif %}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <!-- Lessons -->
+            {% for l in lessons %}
+            <div id="lesson-{{ l.pk }}" class="card shadow-sm rounded-4 border-light p-4 mb-4">
+                <h5 class="fw-bold mb-2">{{ l.order }}. {{ l.title }}</h5>
+                <div class="mb-3">
+                    {% if l.content.description %}<p>{{ l.content.description|linebreaks }}</p>{% endif %}
+                </div>
+                {% if l.content.video_url %}
+                <div class="ratio ratio-16x9 mb-3">
+                    {% if "youtube.com/watch" in l.content.video_url %}
+                        {% with l.content.video_url|cut:"https://www.youtube.com/watch?v=" as video_id %}
+                            <iframe src="https://www.youtube.com/embed/{{ video_id }}" title="{{ l.title }}" allowfullscreen></iframe>
+                        {% endwith %}
+                    {% elif "youtu.be" in l.content.video_url %}
+                        {% with l.content.video_url|cut:"https://youtu.be/" as video_id %}
+                            <iframe src="https://www.youtube.com/embed/{{ video_id }}" title="{{ l.title }}" allowfullscreen></iframe>
+                        {% endwith %}
+                    {% else %}
+                        <iframe src="{{ l.content.video_url }}" title="{{ l.title }}" allowfullscreen></iframe>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% if l.content.document %}
+                    <a href="{{ l.content.document.url }}" target="_blank" class="btn btn-outline-primary btn-sm mb-2">
+                        <i class="fas fa-file-download me-1"></i> Download File
+                    </a>
+                {% endif %}
+                {% if l.pk not in completed_ids %}
+                    <a href="{% url 'complete_lesson' l.pk %}" class="btn btn-success btn-sm">Mark as Completed</a>
+                {% else %}
+                    <span class="badge bg-success">Completed ✓</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <!-- Assignments -->
+            <h4 class="fw-bold mb-3 mt-4">Assignments</h4>
+            {% for a in assignments %}
+            <div id="assignment-{{ a.pk }}" class="card shadow-sm rounded-4 border-light p-4 mb-4">
+                <h5 class="fw-bold mb-2"><i class="fas fa-file-alt text-warning me-2"></i>{{ a.title }}</h5>
+                <p class="text-muted">{{ a.description|linebreaks }}</p>
+                <p class="text-muted"><strong>Due:</strong> {{ a.due_date|date:"M d, Y H:i" }}</p>
+
+                {% if a.submission %}
+                    <span class="badge bg-success">Submitted ✓</span>
+                    {% if a.submission.grade %}
+                        <p class="mt-2"><strong>Grade:</strong> {{ a.submission.grade }}/100</p>
+                    {% endif %}
+                    {% if a.submission.feedback %}
+                        <p><strong>Feedback:</strong> {{ a.submission.feedback }}</p>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'submission_add' assignment_id=a.pk %}" class="btn btn-primary btn-sm">Submit</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Smooth Scroll -->
+<script>
+document.querySelectorAll('.list-group a').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if(target){
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
+});
+</script>
+{% endblock %}

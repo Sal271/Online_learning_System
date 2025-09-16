@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Hello, {{ user.username }} 👋</h2>
+        <p class="text-muted mb-0">Explore courses and track your progress.</p>
+    </div>
+
+    <!-- Search -->
+    <form method="get" class="d-flex gap-2 mb-4">
+        <input type="text" name="q" class="form-control rounded-pill" placeholder="Search courses..." value="{{ query }}">
+        <button type="submit" class="btn btn-primary rounded-pill">
+            <i class="fas fa-search me-1"></i> Search
+        </button>
+    </form>
+
+    <!-- Category Tabs -->
+    <ul class="nav nav-pills mb-4" id="courseTabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" id="all-tab" data-bs-toggle="pill" data-bs-target="#all" type="button">All Courses</button>
+        </li>
+        {% for category in categories %}
+        <li class="nav-item">
+            <button class="nav-link" id="cat-{{ category.id }}-tab" data-bs-toggle="pill" data-bs-target="#cat-{{ category.id }}" type="button">{{ category.name }}</button>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+        <!-- All Courses -->
+        <div class="tab-pane fade show active" id="all">
+            <div class="row g-4">
+                {% for item in courses_with_progress %}
+                    {% with course=item.course %}
+                    <div class="col-lg-4 col-md-6">
+                        <div class="card h-100 shadow-sm border-0 rounded-4">
+                            {% if course.image %}
+                                <img src="{{ course.image.url }}" class="card-img-top-fixed rounded-top-4" alt="{{ course.title }}">
+                            {% endif %}
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold">{{ course.title }}</h5>
+                                <p class="text-muted mb-2">Instructor: {{ course.instructor.username }}</p>
+                                <p class="card-text text-truncate">{{ course.description|truncatechars:100 }}</p>
+                                <p class="fw-semibold text-success mb-2">${{ course.price }}</p>
+
+                                <!-- Rating -->
+                                <div class="mb-2">
+                                    {% for i in "12345" %}
+                                        <i class="fas fa-star {% if forloop.counter <= item.avg_rating %}text-warning{% else %}text-secondary{% endif %}"></i>
+                                    {% endfor %}
+                                    <span class="ms-1 text-muted">({{ item.total_reviews }} reviews)</span>
+                                </div>
+
+                                {% if item.user_rating > 0 %}
+                                    <div class="mb-2 small">
+                                        Your Rating: 
+                                        {% for i in "12345" %}
+                                            <i class="fas fa-star {% if forloop.counter <= item.user_rating %}text-primary{% else %}text-secondary{% endif %}"></i>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                {% if item.completed %}
+                                    <span class="badge bg-success mb-2">Completed ✅</span>
+                                {% endif %}
+
+                                <!-- Progress -->
+                                <div class="progress mb-3" style="height: 18px;">
+                                    <div class="progress-bar bg-info" role="progressbar" style="width: {{ item.progress }}%;" aria-valuenow="{{ item.progress }}" aria-valuemin="0" aria-valuemax="100">{{ item.progress }}%</div>
+                                </div>
+
+                                <div class="d-flex gap-2 flex-wrap">
+                                    {% if item.progress > 0 %}
+                                        <a href="{% url 'lesson_list' course.id %}" class="btn btn-sm btn-primary flex-grow-1">View Lessons</a>
+                                    {% else %}
+                                        <a href="{% url 'enroll_course' course.id %}" class="btn btn-sm btn-success flex-grow-1">Enroll</a>
+                                    {% endif %}
+                                    <a href="{% url 'course_review' course.id %}" class="btn btn-sm btn-outline-warning flex-grow-1">Rate ⭐</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endwith %}
+                {% empty %}
+                    <div class="col-12">
+                        <p class="text-center text-muted">No courses available.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Category Tabs -->
+        {% for category in categories %}
+        <div class="tab-pane fade" id="cat-{{ category.id }}">
+            <div class="row g-4">
+                {% for item in courses_with_progress %}
+                    {% with course=item.course %}
+                    {% if course.category.id == category.id %}
+                    <div class="col-lg-4 col-md-6">
+                        <div class="card h-100 shadow-sm border-0 rounded-4">
+                            {% if course.image %}
+                                <img src="{{ course.image.url }}" class="card-img-top-fixed rounded-top-4" alt="{{ course.title }}">
+                            {% endif %}
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold">{{ course.title }}</h5>
+                                <p class="text-muted mb-2">Instructor: {{ course.instructor.username }}</p>
+                                <p class="card-text text-truncate">{{ course.description|truncatechars:100 }}</p>
+                                <p class="fw-semibold text-success mb-2">${{ course.price }}</p>
+
+                                <!-- Rating -->
+                                <div class="mb-2">
+                                    {% for i in "12345" %}
+                                        <i class="fas fa-star {% if forloop.counter <= item.avg_rating %}text-warning{% else %}text-secondary{% endif %}"></i>
+                                    {% endfor %}
+                                    <span class="ms-1 text-muted">({{ item.total_reviews }} reviews)</span>
+                                </div>
+
+                                {% if item.user_rating > 0 %}
+                                    <div class="mb-2 small">
+                                        Your Rating: 
+                                        {% for i in "12345" %}
+                                            <i class="fas fa-star {% if forloop.counter <= item.user_rating %}text-primary{% else %}text-secondary{% endif %}"></i>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                {% if item.completed %}
+                                    <span class="badge bg-success mb-2">Completed ✅</span>
+                                {% endif %}
+
+                                <!-- Progress -->
+                                <div class="progress mb-3" style="height: 18px;">
+                                    <div class="progress-bar bg-info" role="progressbar" style="width: {{ item.progress }}%;" aria-valuenow="{{ item.progress }}" aria-valuemin="0" aria-valuemax="100">{{ item.progress }}%</div>
+                                </div>
+
+                                <div class="d-flex gap-2 flex-wrap">
+                                    {% if item.progress > 0 %}
+                                        <a href="{% url 'lesson_list' course.id %}" class="btn btn-sm btn-primary flex-grow-1">View Lessons</a>
+                                    {% else %}
+                                        <a href="{% url 'enroll_course' course.id %}" class="btn btn-sm btn-success flex-grow-1">Enroll</a>
+                                    {% endif %}
+                                    <a href="{% url 'course_review' course.id %}" class="btn btn-sm btn-outline-warning flex-grow-1">Rate ⭐</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endwith %}
+                {% empty %}
+                    <div class="col-12">
+                        <p class="text-center text-muted">No courses in this category.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

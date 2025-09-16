@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Edit Submission - {{ submission.student.username }}{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <h2>Edit Submission for: {{ submission.student.username }}</h2>
+    <p><strong>Assignment:</strong> {{ assignment.title }}</p>
+    <p><strong>Course:</strong> {{ course.title }}</p>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-success">Save</button>
+        <a href="{% url 'submission_list' assignment_id=assignment.id %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}
+    
