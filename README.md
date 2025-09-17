@@ -57,9 +57,9 @@ This project demonstrates role-based dashboards, course management, and assignme
 
 | Role       | Username   | Password     |
 |------------|------------|--------------|
-| Student    | `hout`     | `pass123456` |
-| Instructor | `teacherA` | *(set)*      |
-| Employee   | `admin1`   | *(set)*      |
+| Student    | `sal`     | `12345678okay` |
+| Instructor | `TeacherA` |  12345678okay      |
+| Employee   | `mainadmin`   |  12345678okay      |
 | Admin      | `admin`    | `123456`     |
 
 ---
@@ -86,3 +86,4 @@ python manage.py migrate
 
 # 5. Run Development Server
 python manage.py runserver
+
